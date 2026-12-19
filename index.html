@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,11 +76,16 @@
     #zoomReset {
       min-width: 64px !important;
     }
-  </style>
+  #languages {position:fixed;top:18px;left:18px;z-index:1001;background:rgba(255,255,255,.94);padding:10px 12px;border-radius:8px;font:13px Arial,sans-serif;box-shadow:0 2px 12px #0002}
+#languages a {color:#555;text-decoration:none}
+#languages a[aria-current] {font-weight:bold;color:#111;text-decoration:underline}
+@media(max-width:767px){#languages{position:static;text-align:center;margin:12px}}
+</style>
 </head>
 
 <body>
 
+<nav id="languages" aria-label="Language"><a id="fr" href="?lang=fr">FR</a> / <a id="en" href="?lang=en">EN</a> · <a id="download" download>PDF ↓</a></nav>
 <div id="toolbar">
   <button id="zoomOut" aria-label="Dézoomer">−</button>
   <button id="zoomReset">100%</button>
@@ -94,7 +99,15 @@
 </div>
 
 <script>
-  const pdfUrl = "Portfolio.pdf";
+  const english = new URLSearchParams(location.search).get("lang") !== "fr";
+  const pdfUrl = english ? "Portfolio_EN.pdf" : "Portfolio.pdf";
+  document.documentElement.lang = english ? "en" : "fr";
+  document.getElementById(english ? "en" : "fr").setAttribute("aria-current","page");
+  document.getElementById("download").href = pdfUrl;
+  const fallback = `<a href="${pdfUrl}">${english ? "Open portfolio PDF" : "Ouvrir le portfolio PDF"}</a>`;
+  document.getElementById("loading").textContent = english ? "Loading portfolio…" : "Chargement du portfolio…";
+  document.getElementById("zoomOut").setAttribute("aria-label",english ? "Zoom out" : "Dézoomer");
+  document.getElementById("zoomIn").setAttribute("aria-label",english ? "Zoom in" : "Zoomer");
 
   /*
    * MOBILE
@@ -107,7 +120,7 @@
 
   if (isMobile) {
 
-    window.location.replace(pdfUrl);
+    document.getElementById("loading").innerHTML = fallback;
 
   } else {
 
@@ -123,7 +136,7 @@
 
     script.onerror = function() {
       document.getElementById("loading").innerHTML =
-        '<a href="Portfolio.pdf">Ouvrir le portfolio PDF</a>';
+        fallback;
     };
 
     document.head.appendChild(script);
@@ -457,7 +470,7 @@
       console.error(error);
 
       loading.innerHTML =
-        '<a href="Portfolio.pdf">Ouvrir le portfolio PDF</a>';
+        fallback;
     }
   }
 </script>
